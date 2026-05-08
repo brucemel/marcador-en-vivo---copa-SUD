@@ -92,14 +92,9 @@ export default function PublicDashboard() {
             {f === 'all' ? 'Todos' : f === 'football' ? '⚽ Fútbol' : '🏐 Vóley'}
           </button>
         ))}
-        {filtered.length > 1 && (
-          <span className="ml-auto text-xs text-gray-600">
-            ↕ desliza para ver más
-          </span>
-        )}
       </div>
 
-      {/* Scrollable match list — each card = full remaining height */}
+      {/* Match slides — each slide = 2 matches side by side, filling the full height */}
       <div className="relative z-10 flex-1 min-h-0 overflow-y-scroll snap-y snap-mandatory">
         {filtered.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center px-4">
@@ -108,14 +103,36 @@ export default function PublicDashboard() {
             <p className="text-gray-600 text-sm mt-1">Los partidos aparecerán aquí cuando sean creados</p>
           </div>
         ) : (
-          filtered.map((m) => (
-            <div
-              key={m.id}
-              className="h-full w-full snap-start snap-always p-3 flex"
-            >
-              <MatchCard match={m} large />
+            // Mobile: 1 per slide. Desktop (md+): 2 per slide side by side
+          <>
+            {/* Mobile slides — 1 match each */}
+            <div className="md:hidden">
+              {filtered.map((m) => (
+                <div key={m.id} className="h-full w-full snap-start snap-always p-3 flex">
+                  <MatchCard match={m} large />
+                </div>
+              ))}
             </div>
-          ))
+
+            {/* Desktop slides — 2 matches side by side */}
+            <div className="hidden md:block h-full">
+              {Array.from({ length: Math.ceil(filtered.length / 2) }, (_, i) =>
+                filtered.slice(i * 2, i * 2 + 2)
+              ).map((pair, i) => (
+                <div
+                  key={i}
+                  className="h-full w-full snap-start snap-always p-3 grid gap-3"
+                  style={{
+                    gridTemplateColumns: `repeat(${pair.length}, minmax(0, 1fr))`,
+                  }}
+                >
+                  {pair.map((m) => (
+                    <MatchCard key={m.id} match={m} large />
+                  ))}
+                </div>
+              ))}
+            </div>
+          </>
         )}
       </div>
     </div>

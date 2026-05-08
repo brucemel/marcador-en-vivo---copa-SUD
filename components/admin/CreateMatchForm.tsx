@@ -15,7 +15,9 @@ export default function CreateMatchForm({ onCreated }: Props) {
   const [teamB, setTeamB] = useState('');
   const [colorA, setColorA] = useState('#ef4444');
   const [colorB, setColorB] = useState('#3b82f6');
-  const [scheduledAt, setScheduledAt] = useState('');
+  const [scheduledDate, setScheduledDate] = useState('');
+  const [scheduledTime, setScheduledTime] = useState('');
+  const [durationMinutes, setDurationMinutes] = useState(90);
   const [pointsToWin, setPointsToWin] = useState(25);
   const [setsToWin, setSetsToWin] = useState(3);
 
@@ -34,7 +36,8 @@ export default function CreateMatchForm({ onCreated }: Props) {
           team_b: teamB,
           color_a: colorA,
           color_b: colorB,
-          scheduled_at: scheduledAt || undefined,
+          scheduled_at: scheduledDate && scheduledTime ? `${scheduledDate}T${scheduledTime}` : undefined,
+          duration_minutes: durationMinutes,
           points_to_win: pointsToWin,
           sets_to_win: setsToWin,
         }),
@@ -48,7 +51,8 @@ export default function CreateMatchForm({ onCreated }: Props) {
 
       setTeamA('');
       setTeamB('');
-      setScheduledAt('');
+      setScheduledDate('');
+      setScheduledTime('');
       setOpen(false);
       onCreated();
     } catch {
@@ -149,16 +153,78 @@ export default function CreateMatchForm({ onCreated }: Props) {
             </div>
           </div>
 
-          {/* Scheduled at */}
+          {/* Scheduled date + time */}
           <div>
-            <label className="block text-xs text-gray-400 uppercase tracking-wider mb-1.5">Fecha y Hora (opcional)</label>
-            <input
-              type="datetime-local"
-              value={scheduledAt}
-              onChange={(e) => setScheduledAt(e.target.value)}
-              className="w-full bg-[#0a0a0f] border border-white/10 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-green-500/50 transition-all"
-            />
+            <label className="block text-xs text-gray-400 uppercase tracking-wider mb-1.5">
+              Fecha y Hora del Partido
+            </label>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs text-gray-600 mb-1">Fecha</label>
+                <input
+                  type="date"
+                  value={scheduledDate}
+                  onChange={(e) => setScheduledDate(e.target.value)}
+                  className="w-full bg-[#0a0a0f] border border-white/10 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-green-500/50 transition-all"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-gray-600 mb-1">Hora</label>
+                <input
+                  type="time"
+                  value={scheduledTime}
+                  onChange={(e) => setScheduledTime(e.target.value)}
+                  className="w-full bg-[#0a0a0f] border border-white/10 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-green-500/50 transition-all"
+                />
+              </div>
+            </div>
+            {scheduledDate && scheduledTime && (
+              <p className="text-xs text-green-400/70 mt-1.5">
+                ✓ {new Date(`${scheduledDate}T${scheduledTime}`).toLocaleString('es-PE', {
+                  weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit',
+                })}
+              </p>
+            )}
           </div>
+
+          {/* Football duration */}
+          {sport === 'football' && (
+            <div>
+              <label className="block text-xs text-gray-400 uppercase tracking-wider mb-1.5">
+                Duración del Partido
+              </label>
+              <div className="flex gap-2">
+                {[60, 80, 90].map((min) => (
+                  <button
+                    key={min}
+                    type="button"
+                    onClick={() => setDurationMinutes(min)}
+                    className={`flex-1 py-2.5 rounded-xl text-sm font-medium transition-all border ${
+                      durationMinutes === min
+                        ? 'bg-green-600/20 border-green-500/50 text-green-400'
+                        : 'bg-white/5 border-white/10 text-gray-400 hover:bg-white/10'
+                    }`}
+                  >
+                    {min} min
+                  </button>
+                ))}
+                <div className="flex items-center gap-1.5 bg-[#0a0a0f] border border-white/10 rounded-xl px-3">
+                  <input
+                    type="number"
+                    min={10}
+                    max={240}
+                    value={durationMinutes}
+                    onChange={(e) => setDurationMinutes(Number(e.target.value))}
+                    className="w-14 bg-transparent text-white text-sm text-center focus:outline-none"
+                  />
+                  <span className="text-gray-600 text-xs">min</span>
+                </div>
+              </div>
+              <p className="text-xs text-gray-600 mt-1.5">
+                Cada tiempo: {Math.floor(durationMinutes / 2)} min
+              </p>
+            </div>
+          )}
 
           {/* Volleyball settings */}
           {sport === 'volleyball' && (

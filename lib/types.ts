@@ -53,6 +53,7 @@ export interface Match {
   current_set_b: number;
   points_to_win: number;
   sets_to_win: number;
+  duration_minutes: number;
   created_at: string;
   goals?: Goal[];
   sets?: SetResult[];

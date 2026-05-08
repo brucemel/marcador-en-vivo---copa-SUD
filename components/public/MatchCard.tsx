@@ -9,7 +9,7 @@ interface Props {
   large?: boolean;
 }
 
-export default function MatchCard({ match, large = false }: Props) {
+export default function MatchCard({ match }: Props) {
   const isLive = match.status === 'live' || match.status === 'second_half' || match.status === 'halftime';
   const [timerSeconds, setTimerSeconds] = useState(computeTimer(match));
   const [flashScore, setFlashScore] = useState(false);
@@ -66,6 +66,9 @@ export default function MatchCard({ match, large = false }: Props) {
         {/* Status */}
         <div className="flex items-center gap-2">
           <span className="text-base">{match.sport === 'football' ? '⚽' : '🏐'}</span>
+          <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
+            {match.sport === 'football' ? 'Fútbol' : 'Vóley'}
+          </span>
           {isLive && match.status !== 'halftime' && (
             <div className="flex items-center gap-1.5 bg-green-500/10 border border-green-500/30 rounded-full px-3 py-1">
               <span className="w-2 h-2 rounded-full bg-green-500 animate-live-pulse inline-block" />

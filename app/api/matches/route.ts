@@ -52,6 +52,7 @@ export async function POST(req: NextRequest) {
       scheduled_at,
       points_to_win = 25,
       sets_to_win = 3,
+      duration_minutes = 90,
     } = body;
 
     if (!sport || !team_a || !team_b) {
@@ -59,8 +60,8 @@ export async function POST(req: NextRequest) {
     }
 
     const result = await sql`
-      INSERT INTO matches (sport, team_a, team_b, color_a, color_b, scheduled_at, points_to_win, sets_to_win)
-      VALUES (${sport}, ${team_a}, ${team_b}, ${color_a}, ${color_b}, ${scheduled_at || null}, ${points_to_win}, ${sets_to_win})
+      INSERT INTO matches (sport, team_a, team_b, color_a, color_b, scheduled_at, points_to_win, sets_to_win, duration_minutes)
+      VALUES (${sport}, ${team_a}, ${team_b}, ${color_a}, ${color_b}, ${scheduled_at || null}, ${points_to_win}, ${sets_to_win}, ${duration_minutes})
       RETURNING *
     `;
 
